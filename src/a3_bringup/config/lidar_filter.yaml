@@ -1,0 +1,18 @@
+# Lọc khoảng cách cho /scan của YDLidar X3.
+#
+# Driver trả range = 0 cho tia lỗi/không có phản hồi (invalid_range_is_inf:
+# false trong ydlidar_x3.yaml), và X3 đo không tin cậy dưới ~0.12m. Mọi tia có
+# range < lower_threshold bị thay bằng +Inf (nghĩa là "tia không chạm vật cản"
+# theo REP-117), để slam_toolbox/nav2 coi đó là ô trống thay vì vật cản ảo
+# sát robot.
+scan_to_scan_filter_chain:
+  ros__parameters:
+    filter1:
+      name: min_range_filter
+      type: laser_filters/LaserScanRangeFilter
+      params:
+        use_message_range_limits: false
+        lower_threshold: 0.05
+        upper_threshold: 100.0
+        lower_replacement_value: .inf
+        upper_replacement_value: .inf

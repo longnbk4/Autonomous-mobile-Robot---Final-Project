@@ -1,0 +1,28 @@
+# Tham số YDLidar X3 cho ydlidar_ros2_driver (src/a3_sdk/ydlidar_ros2_driver),
+# dựa trên params/X3.yaml gốc của driver. `port` và `frame_id` bị launch
+# (a3_bringup/launch/lidar.launch.py) ghi đè theo launch argument.
+ydlidar_ros2_driver_node:
+  ros__parameters:
+    port: /dev/ttyUSB0          # hoặc /dev/ydlidar (udev symlink, xem ydlidar_ros2_driver/startup/initenv.sh)
+    frame_id: laser_link        # khớp laser_link trong a3_description/urdf/lidar.xacro
+    ignore_array: ""
+    baudrate: 115200
+    lidar_type: 1               # TYPE_TRIANGLE
+    device_type: 0              # YDLIDAR_TYPE_SERIAL
+    isSingleChannel: true       # X3 là lidar 1 chiều (không gửi lệnh/nhận phản hồi)
+    intensity_bit: 0
+    intensity: false
+    sample_rate: 3              # 3K mẫu/s
+    abnormal_check_count: 4
+    fixed_resolution: true      # số tia cố định mỗi vòng -> slam_toolbox ổn định hơn
+    reversion: false
+    inverted: false
+    auto_reconnect: true
+    support_motor_dtr: true     # X3 bật/tắt motor qua chân DTR
+    angle_max: 180.0
+    angle_min: -180.0
+    range_max: 8.0              # datasheet X3: 0.12 - 8 m
+    range_min: 0.12
+    frequency: 10.0
+    invalid_range_is_inf: false # tia lỗi = 0, lidar_filter.yaml đổi thành +Inf
+    debug: false

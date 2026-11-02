@@ -1,0 +1,119 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- ==================================================================
+       Hằng số hình học (m, kg) - đo trên robot thật. Sửa ở đây là toàn bộ
+       mô hình (và plugin diff_drive Gazebo) cập nhật theo.
+       Khi đổi wheel_radius / wheel_separation nhớ đổi cả r_banh /
+       wheel_separation trong a3_driver/scripts/kinematic.py.
+       ================================================================== -->
+
+  <!-- ========== Bánh chủ động (motor JGA25) ========== -->
+  <xacro:property name="wheel_radius"     value="0.034"/>   <!-- Ø 68 mm -->
+  <xacro:property name="wheel_width"      value="0.027"/>
+  <xacro:property name="wheel_separation" value="0.131"/>   <!-- tâm bánh trái -> tâm bánh phải -->
+  <xacro:property name="wheel_mass"       value="0.05"/>
+
+  <!-- ========== Tầng dưới (khung chính) ==========
+       Đáy khung ngang tâm trục bánh (z = 0 trong base_link). Hai bánh nằm
+       trong bao khung nên khung có 2 hốc bánh dài wheel_well_length. -->
+  <xacro:property name="chassis_length" value="0.240"/>
+  <xacro:property name="chassis_width"  value="0.190"/>
+  <xacro:property name="chassis_height" value="0.040"/>
+  <xacro:property name="chassis_mass"   value="0.60"/>
+  <xacro:property name="wheel_well_length"    value="0.080"/>
+  <xacro:property name="wheel_well_clearance" value="0.003"/>  <!-- khe hở mặt trong bánh -> khung -->
+
+  <!-- ========== Tầng trên ========== -->
+  <xacro:property name="plate_z"         value="0.090"/>   <!-- tâm tấm, tính từ base_link -->
+  <xacro:property name="plate_thickness" value="0.015"/>
+  <xacro:property name="plate_mass"      value="0.15"/>
+  <!-- 4 trụ đỡ nối tầng dưới - tầng trên ở 4 góc (chỉ để hiển thị),
+       standoff_inset: tâm trụ -> mép khung -->
+  <xacro:property name="standoff_inset"  value="0.012"/>
+  <xacro:property name="standoff_radius" value="0.004"/>
+
+  <!-- ========== Bánh đỡ (ball caster) ==========
+       caster_x: tâm bi -> tâm xe theo X (trước +, sau -). Phải
+       <= chassis_length/2 - 1.1*caster_radius thì mới nằm gọn trong khung. -->
+  <xacro:property name="caster_x"      value="0.085"/>
+  <xacro:property name="caster_radius" value="0.012"/>
+  <xacro:property name="caster_mass"   value="0.02"/>
+
+  <!-- ========== LiDAR (YDLidar X3) - số đo thực tế ==========
+       laser_link đặt tại tâm thân lidar, trên đế khối vuông bắt vào tầng trên.
+         lidar_x       : tâm lidar -> tâm xe (base_link) theo trục X (tiến),
+                         dương = phía TRƯỚC tâm xe (lidar nằm ở đầu xe)
+         lidar_above_deck1 : mặt trên tầng 1 (tầng dưới) -> tâm lidar theo Z
+       lidar_yaw: 0 = trục X lidar hướng ra trước; nếu lắp lidar quay ngược thì
+       đổi thành pi. -->
+  <xacro:property name="lidar_x"           value="0.068"/>
+  <xacro:property name="lidar_y"           value="0.0"/>
+  <xacro:property name="lidar_above_deck1" value="0.140"/>
+  <xacro:property name="lidar_yaw"    value="0.0"/>
+  <!-- kích thước hiển thị của lidar + đế vuông (bị thu nhỏ tự động nếu không
+       đủ chỗ tới mép khung, xem lidar_radius / lidar_mount_size bên dưới) -->
+  <xacro:property name="lidar_diameter_max"   value="0.070"/>
+  <xacro:property name="lidar_mount_size_max" value="0.070"/>
+  <xacro:property name="lidar_height" value="0.045"/>
+  <xacro:property name="lidar_mass"   value="0.17"/>
+
+  <!-- ========== Giá trị suy ra (không cần sửa) ========== -->
+  <xacro:property name="plate_top_z"      value="${plate_z + plate_thickness/2}"/>
+  <xacro:property name="plate_bottom_z"   value="${plate_z - plate_thickness/2}"/>
+  <xacro:property name="caster_z"         value="${-(wheel_radius - caster_radius)}"/>  <!-- chạm đất -->
+  <xacro:property name="standoff_x"       value="${chassis_length/2 - standoff_inset}"/>
+  <xacro:property name="standoff_y"       value="${chassis_width/2 - standoff_inset}"/>
+  <xacro:property name="lidar_z"          value="${chassis_height + lidar_above_deck1}"/>
+  <!-- Lidar + đế không được thò ra mép khung: giới hạn theo khoảng từ tâm
+       lidar tới mép trước/sau gần nhất (tâm lidar vẫn đúng số đo). -->
+  <xacro:property name="lidar_fit"        value="${2*(chassis_length/2 - max(lidar_x, -lidar_x))}"/>
+  <xacro:property name="lidar_mount_size" value="${min(lidar_mount_size_max, lidar_fit)}"/>
+  <xacro:property name="lidar_radius"     value="${min(lidar_diameter_max, lidar_fit)/2}"/>
+  <xacro:property name="wheel_well_inner" value="${wheel_separation/2 - wheel_width/2 - wheel_well_clearance}"/>
+
+  <!-- ================= Vật liệu hiển thị ================= -->
+  <material name="chassis_grey"> <color rgba="0.30 0.30 0.32 1.0"/></material>
+  <material name="plate_grey">   <color rgba="0.55 0.56 0.60 1.0"/></material>
+  <material name="metal">        <color rgba="0.80 0.80 0.82 1.0"/></material>
+  <material name="wheel_blue">   <color rgba="0.10 0.30 0.85 1.0"/></material>
+  <material name="tire_black">   <color rgba="0.12 0.12 0.12 1.0"/></material>
+  <material name="caster_black"> <color rgba="0.15 0.15 0.15 1.0"/></material>
+  <material name="lidar_body">   <color rgba="0.00 0.65 0.75 1.0"/></material>  <!-- xanh ngọc, tách khỏi đế -->
+  <material name="lidar_head">   <color rgba="0.05 0.35 0.45 1.0"/></material>
+  <material name="lidar_mount">  <color rgba="0.12 0.12 0.12 1.0"/></material>
+  <material name="lidar_accent"> <color rgba="0.95 0.45 0.10 1.0"/></material>
+
+  <!-- ================= Macro quán tính khối đặc đồng chất ================= -->
+  <xacro:macro name="box_inertia" params="m x y z *origin">
+    <inertial>
+      <xacro:insert_block name="origin"/>
+      <mass value="${m}"/>
+      <inertia ixx="${m*(y*y + z*z)/12}" ixy="0" ixz="0"
+               iyy="${m*(x*x + z*z)/12}" iyz="0"
+               izz="${m*(x*x + y*y)/12}"/>
+    </inertial>
+  </xacro:macro>
+
+  <!-- Trụ có trục dọc theo Z của origin truyền vào -->
+  <xacro:macro name="cylinder_inertia" params="m r h *origin">
+    <inertial>
+      <xacro:insert_block name="origin"/>
+      <mass value="${m}"/>
+      <inertia ixx="${m*(3*r*r + h*h)/12}" ixy="0" ixz="0"
+               iyy="${m*(3*r*r + h*h)/12}" iyz="0"
+               izz="${m*r*r/2}"/>
+    </inertial>
+  </xacro:macro>
+
+  <xacro:macro name="sphere_inertia" params="m r *origin">
+    <inertial>
+      <xacro:insert_block name="origin"/>
+      <mass value="${m}"/>
+      <inertia ixx="${2*m*r*r/5}" ixy="0" ixz="0"
+               iyy="${2*m*r*r/5}" iyz="0"
+               izz="${2*m*r*r/5}"/>
+    </inertial>
+  </xacro:macro>
+
+</robot>

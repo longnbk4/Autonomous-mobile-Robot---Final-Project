@@ -1,0 +1,131 @@
+<?xml version="1.0"?>
+<!--
+  a3_description - robot diff-drive 2 tầng, 2 bánh chủ động + 2 bánh đỡ bi, YDLidar X3.
+  Chỉ dùng hình khối cơ bản (box/cylinder/sphere), không dùng mesh.
+
+  Hệ toạ độ (REP-103: X tiến, Y trái, Z lên):
+    base_footprint : hình chiếu robot trên mặt đất (z = 0)
+    base_link      : TÂM TRỤC 2 BÁNH CHỦ ĐỘNG, cao wheel_radius so với đất
+
+  Cây link:
+    base_footprint
+    └── base_link                 (tầng dưới + 4 trụ đỡ)
+        ├── top_plate_link        fixed
+        ├── left_wheel_link       continuous
+        ├── right_wheel_link      continuous
+        ├── front_caster_link     fixed
+        ├── rear_caster_link      fixed
+        └── laser_link            fixed
+
+  Mọi kích thước nằm trong urdf/common.xacro.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="a3">
+
+  <xacro:include filename="$(find a3_description)/urdf/common.xacro"/>
+  <xacro:include filename="$(find a3_description)/urdf/drive_wheel.xacro"/>
+  <xacro:include filename="$(find a3_description)/urdf/caster_wheel.xacro"/>
+  <xacro:include filename="$(find a3_description)/urdf/lidar.xacro"/>
+
+  <!-- Bật thêm thẻ Gazebo + plugin diff_drive:  xacro a3.urdf.xacro sim_gazebo:=true -->
+  <xacro:arg name="sim_gazebo" default="false"/>
+
+  <!-- Khối hộp dùng chung cho cả visual + collision của khung -->
+  <xacro:macro name="chassis_box" params="name x y z sx sy sz">
+    <visual name="${name}">
+      <origin xyz="${x} ${y} ${z}" rpy="0 0 0"/>
+      <geometry><box size="${sx} ${sy} ${sz}"/></geometry>
+      <material name="chassis_grey"/>
+    </visual>
+    <collision name="${name}">
+      <origin xyz="${x} ${y} ${z}" rpy="0 0 0"/>
+      <geometry><box size="${sx} ${sy} ${sz}"/></geometry>
+    </collision>
+  </xacro:macro>
+
+  <xacro:macro name="standoff" params="x y">
+    <visual>
+      <origin xyz="${x} ${y} ${(chassis_height + plate_bottom_z)/2}" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="${standoff_radius}" length="${plate_bottom_z - chassis_height}"/>
+      </geometry>
+      <material name="metal"/>
+    </visual>
+  </xacro:macro>
+
+  <!-- ===================== base_footprint ===================== -->
+  <link name="base_footprint"/>
+
+  <joint name="base_joint" type="fixed">
+    <parent link="base_footprint"/>
+    <child  link="base_link"/>
+    <origin xyz="0 0 ${wheel_radius}" rpy="0 0 0"/>
+  </joint>
+
+  <!-- ===================== Tầng dưới =====================
+       Ghép 3 khối để chừa 2 hốc bánh (dài wheel_well_length) ở 2 bên:
+         - dải giữa: hết chiều dài, rộng tới mặt trong bánh
+         - khối trước / sau: hết chiều rộng, nằm ngoài hốc bánh -->
+  <xacro:property name="end_block_length" value="${(chassis_length - wheel_well_length)/2}"/>
+
+  <link name="base_link">
+    <xacro:chassis_box name="chassis_center"
+                       x="0" y="0" z="${chassis_height/2}"
+                       sx="${chassis_length}" sy="${2*wheel_well_inner}" sz="${chassis_height}"/>
+    <xacro:chassis_box name="chassis_front"
+                       x="${(wheel_well_length + end_block_length)/2}" y="0" z="${chassis_height/2}"
+                       sx="${end_block_length}" sy="${chassis_width}" sz="${chassis_height}"/>
+    <xacro:chassis_box name="chassis_rear"
+                       x="${-(wheel_well_length + end_block_length)/2}" y="0" z="${chassis_height/2}"
+                       sx="${end_block_length}" sy="${chassis_width}" sz="${chassis_height}"/>
+
+    <xacro:standoff x="${ standoff_x}" y="${ standoff_y}"/>
+    <xacro:standoff x="${ standoff_x}" y="${-standoff_y}"/>
+    <xacro:standoff x="${-standoff_x}" y="${ standoff_y}"/>
+    <xacro:standoff x="${-standoff_x}" y="${-standoff_y}"/>
+
+    <xacro:box_inertia m="${chassis_mass}" x="${chassis_length}" y="${chassis_width}" z="${chassis_height}">
+      <origin xyz="0 0 ${chassis_height/2}" rpy="0 0 0"/>
+    </xacro:box_inertia>
+  </link>
+
+  <!-- ===================== Tầng trên ===================== -->
+  <link name="top_plate_link">
+    <visual>
+      <geometry>
+        <box size="${chassis_length} ${chassis_width} ${plate_thickness}"/>
+      </geometry>
+      <material name="plate_grey"/>
+    </visual>
+    <collision>
+      <geometry>
+        <box size="${chassis_length} ${chassis_width} ${plate_thickness}"/>
+      </geometry>
+    </collision>
+    <xacro:box_inertia m="${plate_mass}" x="${chassis_length}" y="${chassis_width}" z="${plate_thickness}">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+    </xacro:box_inertia>
+  </link>
+
+  <joint name="top_plate_joint" type="fixed">
+    <parent link="base_link"/>
+    <child  link="top_plate_link"/>
+    <origin xyz="0 0 ${plate_z}" rpy="0 0 0"/>
+  </joint>
+
+  <!-- ===================== 2 bánh chủ động ===================== -->
+  <xacro:drive_wheel prefix="left"  reflect="1"/>
+  <xacro:drive_wheel prefix="right" reflect="-1"/>
+
+  <!-- ===================== 2 bánh đỡ ===================== -->
+  <xacro:caster_wheel prefix="front" x="${ caster_x}"/>
+  <xacro:caster_wheel prefix="rear"  x="${-caster_x}"/>
+
+  <!-- ===================== LiDAR ===================== -->
+  <xacro:rp_lidar parent="base_link"/>
+
+  <!-- ===================== Gazebo (tuỳ chọn) ===================== -->
+  <xacro:if value="$(arg sim_gazebo)">
+    <xacro:include filename="$(find a3_description)/urdf/a3.gazebo.xacro"/>
+  </xacro:if>
+
+</robot>

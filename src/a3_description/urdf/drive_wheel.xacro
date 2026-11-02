@@ -1,0 +1,46 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- Bánh chủ động: lốp đen + mâm xanh. reflect = +1 bánh trái (+Y), -1 bánh phải.
+       Trụ URDF mặc định dọc trục Z nên xoay roll pi/2 cho nằm dọc trục Y (trục quay). -->
+  <xacro:macro name="drive_wheel" params="prefix reflect">
+
+    <link name="${prefix}_wheel_link">
+      <visual name="tire">
+        <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+        <geometry>
+          <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+        </geometry>
+        <material name="tire_black"/>
+      </visual>
+      <!-- mâm dài hơn lốp 1mm để lộ ra ở cả 2 mặt bánh -->
+      <visual name="rim">
+        <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+        <geometry>
+          <cylinder radius="${wheel_radius*0.7}" length="${wheel_width + 0.001}"/>
+        </geometry>
+        <material name="wheel_blue"/>
+      </visual>
+
+      <collision>
+        <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+        <geometry>
+          <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+        </geometry>
+      </collision>
+
+      <xacro:cylinder_inertia m="${wheel_mass}" r="${wheel_radius}" h="${wheel_width}">
+        <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+      </xacro:cylinder_inertia>
+    </link>
+
+    <joint name="${prefix}_wheel_joint" type="continuous">
+      <parent link="base_link"/>
+      <child  link="${prefix}_wheel_link"/>
+      <origin xyz="0 ${reflect*wheel_separation/2} 0" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+      <dynamics damping="0.01" friction="0.005"/>
+    </joint>
+
+  </xacro:macro>
+</robot>

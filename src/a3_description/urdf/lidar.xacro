@@ -1,0 +1,63 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- YDLidar X3: thân trụ + đầu quét, đặt trên đế khối vuông bắt vào mặt tầng trên.
+       laser_link = frame_id của /scan (khớp lidar_frame_id trong
+       a3_bringup/launch/bringup_pi.launch.py và lidar.launch.py). -->
+  <xacro:macro name="rp_lidar" params="parent">
+
+    <!-- đế vuông: từ mặt tầng trên lên tới đáy thân lidar -->
+    <xacro:property name="mount_height" value="${lidar_z - lidar_height/2 - plate_top_z}"/>
+
+    <link name="laser_link">
+      <visual name="body">
+        <origin xyz="0 0 ${-lidar_height/4}" rpy="0 0 0"/>
+        <geometry>
+          <cylinder radius="${lidar_radius}" length="${lidar_height/2}"/>
+        </geometry>
+        <material name="lidar_body"/>
+      </visual>
+      <visual name="head">
+        <origin xyz="0 0 ${lidar_height/4}" rpy="0 0 0"/>
+        <geometry>
+          <cylinder radius="${lidar_radius*0.8}" length="${lidar_height/2}"/>
+        </geometry>
+        <material name="lidar_head"/>
+      </visual>
+      <!-- vạch cam đánh dấu hướng +X của lidar -->
+      <visual name="front_mark">
+        <origin xyz="${lidar_radius*0.8} 0 ${lidar_height/4}" rpy="0 0 0"/>
+        <geometry>
+          <box size="0.004 0.010 0.010"/>
+        </geometry>
+        <material name="lidar_accent"/>
+      </visual>
+      <xacro:if value="${mount_height > 0.001}">
+        <visual name="mount">
+          <origin xyz="0 0 ${-lidar_height/2 - mount_height/2}" rpy="0 0 0"/>
+          <geometry>
+            <box size="${lidar_mount_size} ${lidar_mount_size} ${mount_height}"/>
+          </geometry>
+          <material name="lidar_mount"/>
+        </visual>
+      </xacro:if>
+
+      <collision>
+        <geometry>
+          <cylinder radius="${lidar_radius}" length="${lidar_height}"/>
+        </geometry>
+      </collision>
+
+      <xacro:cylinder_inertia m="${lidar_mass}" r="${lidar_radius}" h="${lidar_height}">
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+      </xacro:cylinder_inertia>
+    </link>
+
+    <joint name="laser_joint" type="fixed">
+      <parent link="${parent}"/>
+      <child  link="laser_link"/>
+      <origin xyz="${lidar_x} ${lidar_y} ${lidar_z}" rpy="0 0 ${lidar_yaw}"/>
+    </joint>
+
+  </xacro:macro>
+</robot>

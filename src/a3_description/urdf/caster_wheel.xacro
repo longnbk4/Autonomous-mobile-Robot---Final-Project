@@ -1,0 +1,45 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- Bánh đỡ dạng bi (ball caster): bi cầu chạm đất + cốc giữ bắt vào đáy khung.
+       Gốc link đặt tại TÂM BI, cao caster_radius so với mặt đất, để bi luôn
+       chạm đất cùng lúc với 2 bánh chủ động (dù đổi wheel_radius). -->
+  <xacro:macro name="caster_wheel" params="prefix x">
+
+    <!-- cốc giữ: từ đỉnh bi lên tới đáy khung (z = 0 của base_link) -->
+    <xacro:property name="cup_height" value="${-caster_z - caster_radius}"/>
+
+    <link name="${prefix}_caster_link">
+      <visual name="ball">
+        <geometry>
+          <sphere radius="${caster_radius}"/>
+        </geometry>
+        <material name="caster_black"/>
+      </visual>
+      <visual name="cup">
+        <origin xyz="0 0 ${caster_radius*0.5 + cup_height/2}" rpy="0 0 0"/>
+        <geometry>
+          <cylinder radius="${caster_radius*1.1}" length="${caster_radius + cup_height}"/>
+        </geometry>
+        <material name="metal"/>
+      </visual>
+
+      <collision>
+        <geometry>
+          <sphere radius="${caster_radius}"/>
+        </geometry>
+      </collision>
+
+      <xacro:sphere_inertia m="${caster_mass}" r="${caster_radius}">
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+      </xacro:sphere_inertia>
+    </link>
+
+    <joint name="${prefix}_caster_joint" type="fixed">
+      <parent link="base_link"/>
+      <child  link="${prefix}_caster_link"/>
+      <origin xyz="${x} 0 ${caster_z}" rpy="0 0 0"/>
+    </joint>
+
+  </xacro:macro>
+</robot>
