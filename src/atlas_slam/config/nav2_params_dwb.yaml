@@ -1,8 +1,8 @@
 # Nav2 core (costmap/planner/controller/BT) cho robot A3 thật. AMCL + map_server
 # KHÔNG còn ở đây -- xem config/atlas_localization.yaml + launch/localization.launch.py
 # (định vị luôn dùng AMCL, tách riêng khỏi tầng điều hướng này).
-# Footprint 0.50 x 0.44m -- đúng bounding box chassis thật, đo từ a3_description
-# (collision "chassis_lower" trong a3.urdf.xacro, tâm khớp base_link). Giới hạn vận tốc
+# Footprint 0.26 x 0.21m = chassis 0.24 x 0.19m (a3_description/urdf/common.xacro) + biên 1cm mỗi cạnh,
+# tâm tại base_footprint (trục 2 bánh). Giới hạn vận tốc
 # trong velocity_smoother đặt dưới mức phần cứng (xem a3_driver/scripts/kinematic.py)
 # để còn dư biên độ an toàn khi Nav2 điều khiển.
 #
@@ -291,4 +291,3 @@ velocity_smoother:
     odom_duration: 0.1
     deadband_velocity: [0.0, 0.0, 0.0]
     velocity_timeout: 1.0
-

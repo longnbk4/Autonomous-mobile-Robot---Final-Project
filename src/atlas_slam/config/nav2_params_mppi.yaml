@@ -1,8 +1,8 @@
 # Nav2 core (costmap/planner/controller/BT) cho robot A3 thật. AMCL + map_server
 # KHÔNG còn ở đây -- xem config/atlas_localization.yaml + launch/localization.launch.py
 # (định vị luôn dùng AMCL, tách riêng khỏi tầng điều hướng này).
-# Footprint 0.50 x 0.44m -- đúng bounding box chassis thật, đo từ a3_description
-# (collision "chassis_lower" trong a3.urdf.xacro, tâm khớp base_link). Giới hạn vận tốc
+# Footprint 0.26 x 0.21m = chassis 0.24 x 0.19m (a3_description/urdf/common.xacro) + biên 1cm mỗi cạnh,
+# tâm tại base_footprint (trục 2 bánh). Giới hạn vận tốc
 # trong velocity_smoother đặt dưới mức phần cứng (xem a3_driver/scripts/kinematic.py)
 # để còn dư biên độ an toàn khi Nav2 điều khiển.
 #
@@ -106,7 +106,7 @@ controller_server:
     # tốn CPU nhiều nhất (batch_size lớn) -- nếu máy yếu, thấy giật/trễ thì
     # giảm batch_size hoặc time_steps trước tiên.
     # Tham số dưới đây kế thừa từ 1 robot khác (0.32x0.26m) đã tune trước đó,
-    # CHƯA tune riêng cho A3 (0.50x0.44m, xem a3_description) -- vx_max/az_max
+    # CHƯA tune riêng cho A3 (0.26x0.21m, xem a3_description) -- vx_max/az_max
     # ở đây cao hơn giới hạn thật đặt trong velocity_smoother bên dưới nên
     # không gây nguy hiểm ngay, nhưng nên tune lại critic weights khi có robot
     # thật để bám đúng đặc tính động học A3 (footprint lớn hơn, quán tính khác).
@@ -129,7 +129,7 @@ controller_server:
       vy_max: 0.0
       wz_max: 1.0
       ax_max: 1.0    # Gia tốc tuyến tính tối đa (m/s²)
-      ax_min: -1.5   # Gia tốc tuyến tính tối thiểu (m/s²) - cho phép lùi
+      ax_min: -1.5   # Giảm tốc tuyến tính tối đa (m/s²); lùi do vx_min quyết định
       az_max: 1.0    # Gia tốc góc tối đa (rad/s²)
       az_min: -2.0   # Gia tốc góc tối thiểu (rad/s²)
       motion_model: "DiffDrive"
@@ -145,7 +145,7 @@ controller_server:
         collision_margin_distance: 0.1 # bất kỳ điểm nào nằm trong khoảng này sẽ được oi là va chạm
         near_goal_distance: 0.5 # Khi robot ở gần mục tiêu, nó có thể chấp nhận rủi ro hơn để đạt được mục tiêu nhanh hơn. Khoảng cách này xác định khi nào điều đó xảy ra.
         inflation_radius: 0.22 # (only in Humble)
-        cost_scaling_factor: 5.0 # (only in Humble)
+        cost_scaling_factor: 5.0 # (only in Humble) PHẢI bằng inflation_layer của costmap
       ConstraintCritic:
         enabled: true
         cost_power: 1
@@ -327,4 +327,3 @@ velocity_smoother:
     odom_duration: 0.1
     deadband_velocity: [0.0, 0.0, 0.0]
     velocity_timeout: 1.0
-
