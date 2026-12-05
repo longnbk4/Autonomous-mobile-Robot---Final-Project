@@ -1,6 +1,6 @@
 # AMR Mini — Autonomous Mobile Robot
 
-> Thiết kế và phát triển robot tự hành vi sai (differential-drive AMR) phục vụ vận chuyển hàng hóa trong kho / nhà xưởng, sử dụng **ROS 2**, **SLAM** và **Nav2**. Đồ án tốt nghiệp.
+> Thiết kế và phát triển robot tự hành vi sai (differential-drive AMR) phục vụ vận chuyển hàng hóa trong kho / nhà xưởng, sử dụng **ROS 2**, **SLAM** và **Nav2**. 
 
 ![ROS 2](https://img.shields.io/badge/ROS_2-Humble-22314E?logo=ros)
 ![Nav2](https://img.shields.io/badge/Navigation-Nav2-blue)
