@@ -40,16 +40,12 @@ ros2 launch atlas_slam navigation.launch.py map:=<đường_dẫn_bản_đồ>.y
 ```
 
 ## Kết quả
-
 | Kết quả 1 | Kết quả 2 |
 |---|---|
 | ![Kết quả 1](assets/ket_qua_1.png) | ![Kết quả 2](assets/ket_qua_2.png) |
 
 ## Công nghệ
-
 ROS 2 · Nav2 · slam_toolbox · AMCL · robot_localization (EKF) · YDLidar X3 · ESP32 · Raspberry Pi · Python · C++
-
-## Giấy phép
 
 Apache-2.0. Các thư viện bên thứ ba giữ nguyên giấy phép gốc.
 
